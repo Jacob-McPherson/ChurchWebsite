@@ -1,0 +1,58 @@
+export const teamData = [
+  {
+    id: "jack-turner",
+    name: "Jack Turner",
+    role: "Firefighter",
+    image: "/image.jpg",
+    monocrhome: "/image.jpg",
+  },
+  {
+    id: "maria-gonzalez",
+    name: "Maria Gonzalez",
+    role: "Police Officer",
+    image: "/image.jpg",
+    monocrhome: "/image.jpg",
+  },
+  {
+    id: "david-clark",
+    name: "David Clark",
+    role: "Tax Accountant",
+    image: "/image.jpg",
+    monocrhome: "/image.jpg",
+  },
+  {
+    id: "ryan-mitchell",
+    name: "Ryan Mitchell",
+    role: "Construction Worker",
+    image: "/image.jpg",
+    monocrhome: "/image.jpg",
+  },
+  {
+    id: "lisa-bennett",
+    name: "Lisa Bennett",
+    role: "Plumber",
+    image: "/image.jpg",
+    monocrhome: "/image.jpg",
+  },
+  {
+    id: "kevin-walker",
+    name: "Kevin Walker",
+    role: "Auto Mechanic",
+    image: "/image.jpg",
+    monocrhome: "/image.jpg",
+  },
+  {
+    id: "sarah-parker",
+    name: "Sarah Parker",
+    role: "Electrician",
+    image: "/image.jpg",
+    monocrhome: "/image.jpg",
+  },
+  {
+    id: "tyler-adams",
+    name: "Tyler Adams",
+    role: "Paramedic",
+    image: "/image.jpg",
+    monocrhome: "/image.jpg",
+  },
+];
