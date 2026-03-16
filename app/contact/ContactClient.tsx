@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { supabase } from "@/lib/supabase/client";
 import { servicesData } from "@/data/servicesData";
@@ -32,7 +32,6 @@ export default function Contact() {
 
   const services = servicesData;
 
-  const [selectedServices, setSelectedServices] = useState<string[]>([]);
 
   const [form, setForm] = useState({
     firstName: "",
@@ -43,14 +42,13 @@ export default function Contact() {
     message: "",
   });
 
-  useEffect(() => {
-    if (serviceFromUrl) {
-      const exists = services.some((s) => s.id === serviceFromUrl);
-      if (exists) {
-        setSelectedServices([serviceFromUrl]);
-      }
-    }
-  }, [serviceFromUrl, services]);
+  const [selectedServices, setSelectedServices] = useState<string[]>(() => {
+  if (serviceFromUrl) {
+    const exists = services.some((s) => s.id === serviceFromUrl);
+    if (exists) return [serviceFromUrl];
+  }
+  return [];
+});
 
   const nameRegex = /^[A-Za-z]+$/;
   const companyRegex = /^[A-Za-z0-9\s]+$/;

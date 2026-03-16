@@ -185,7 +185,7 @@ export default function PrivacyPage() {
 
             <p>
               This Privacy Policy may be updated periodically. Updates will be
-              posted on this page with a revised "Last Updated" date.
+              posted on this page with a revised &quot;Last Updated&quot; date.
             </p>
           </section>
         </div>
