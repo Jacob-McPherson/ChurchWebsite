@@ -72,6 +72,24 @@ export const Footer = () => {
                     className="hover:opacity-70 transition"
                   />
                 </Link>
+                <Link href="https://www.youtube.com" target="_blank">
+                  <Image
+                    src="/footer/youtube.png"
+                    alt="TikTok"
+                    width={30}
+                    height={30}
+                    className="hover:opacity-70 transition"
+                  />
+                </Link>
+                <Link href="https://www.instagram.com" target="_blank">
+                  <Image
+                    src="/footer/instagram.png"
+                    alt="TikTok"
+                    width={30}
+                    height={30}
+                    className="hover:opacity-70 transition"
+                  />
+                </Link>
               </div>
             </div>
 

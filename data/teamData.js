@@ -5,6 +5,7 @@ export const teamData = [
     role: "Firefighter",
     image: "/image.jpg",
     monocrhome: "/image.jpg",
+    bio: "Jack is dedicated to protecting lives and property, bringing courage and quick decision-making to every emergency situation.",
   },
   {
     id: "maria-gonzalez",
@@ -12,6 +13,7 @@ export const teamData = [
     role: "Police Officer",
     image: "/image.jpg",
     monocrhome: "/image.jpg",
+    bio: "Maria serves her community with integrity, focusing on safety, trust, and building strong relationships with the public.",
   },
   {
     id: "david-clark",
@@ -19,6 +21,7 @@ export const teamData = [
     role: "Tax Accountant",
     image: "/image.jpg",
     monocrhome: "/image.jpg",
+    bio: "David helps individuals and businesses navigate complex tax regulations with accuracy and strategic financial insight.",
   },
   {
     id: "ryan-mitchell",
@@ -26,6 +29,7 @@ export const teamData = [
     role: "Construction Worker",
     image: "/image.jpg",
     monocrhome: "/image.jpg",
+    bio: "Ryan brings hands-on expertise and attention to detail to every project, ensuring quality and durability in his work.",
   },
   {
     id: "lisa-bennett",
@@ -33,6 +37,7 @@ export const teamData = [
     role: "Plumber",
     image: "/image.jpg",
     monocrhome: "/image.jpg",
+    bio: "Lisa specializes in reliable plumbing solutions, delivering efficient service and long-lasting results for her clients.",
   },
   {
     id: "kevin-walker",
@@ -40,6 +45,7 @@ export const teamData = [
     role: "Auto Mechanic",
     image: "/image.jpg",
     monocrhome: "/image.jpg",
+    bio: "Kevin is passionate about keeping vehicles running smoothly, combining technical skill with a problem-solving mindset.",
   },
   {
     id: "sarah-parker",
@@ -47,6 +53,7 @@ export const teamData = [
     role: "Electrician",
     image: "/image.jpg",
     monocrhome: "/image.jpg",
+    bio: "Sarah provides safe and efficient electrical solutions, with a strong focus on precision and industry best practices.",
   },
   {
     id: "tyler-adams",
@@ -54,5 +61,6 @@ export const teamData = [
     role: "Paramedic",
     image: "/image.jpg",
     monocrhome: "/image.jpg",
+    bio: "Tyler delivers critical care in high-pressure situations, committed to saving lives with speed, skill, and compassion.",
   },
 ];
