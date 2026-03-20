@@ -10,55 +10,67 @@ export default async function BlogPostPage({
 }) {
   const { id } = await params;
 
-  // Flatten all posts from categories
   const allPosts = blogCategories.flatMap((cat) => cat.posts);
-
   const post = allPosts.find((p) => p.id === id);
 
-  if (!post) {
-    return notFound(); // better than returning a div
-  }
+  if (!post) return notFound();
 
   return (
-  <div className="max-w-4xl mx-auto px-6 py-16">
-    <Link
-      href="/blog"
-      className="text-blue-600 hover:underline mb-6 inline-block"
-    >
-      ← Back to Blog
-    </Link>
+    <article className="bg-white min-h-screen py-16 px-6">
+      <div className="max-w-3xl mx-auto">
+        {/* Top Nav */}
+        <div className="mb-8 flex items-center justify-between">
+          <Link
+            href="/blogs"
+            className="text-sm text-gray-500 hover:text-gray-900 transition"
+          >
+            ← All Articles
+          </Link>
 
-  <div className="relative w-full h-80 sm:h-120 rounded-xl mb-8">
-                  <Image
-                    src={post.image}
-                    alt={post.title}
-                    fill
-                    className="object-cover rounded-xl"
-                  />
-                </div>
+          <span className="text-sm text-gray-400">Blog</span>
+        </div>
 
-    <h1 className="text-4xl font-bold mb-4">
-      {post.title}
-    </h1>
+        {/* Title */}
+        <h1 className="text-3xl md:text-4xl font-semibold text-gray-900 leading-tight mb-4">
+          {post.title}
+        </h1>
 
-    <p className="text-gray-500 mb-8">
-      February 2026
-    </p>
+        {/* Meta */}
+        <p className="text-sm text-gray-500 mb-8">
+          February 2026 • 5 min read
+        </p>
 
-    <div className="space-y-6 text-lg leading-relaxed whitespace-pre-line">
-      {post.description}
-    </div>
+        {/* Image */}
+        <div className="relative w-full h-[260px] md:h-[380px] mb-10 overflow-hidden rounded-2xl">
+          <Image
+            src={post.image}
+            alt={post.title}
+            fill
+            className="object-cover"
+          />
+        </div>
 
-    <div className="mt-10 border-t pt-6">
-      <a
-        href={post.sourceUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="text-blue-600 font-medium hover:underline"
-      >
-        Read Original Article →
-      </a>
-    </div>
-  </div>
-);
+        {/* Content */}
+        <div className="prose prose-gray max-w-none text-lg leading-relaxed whitespace-pre-line">
+          {post.description}
+        </div>
+
+        {/* Divider */}
+        <div className="mt-12 border-t pt-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <p className="text-sm text-gray-400">
+            Source: External Article
+          </p>
+
+          <a
+            href={post.sourceUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-block text-sm font-medium text-white bg-gray-900 px-5 py-2 rounded-lg hover:bg-gray-700 transition"
+          >
+            View Original
+          </a>
+        </div>
+      </div>
+    </article>
+  );
 }

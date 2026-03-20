@@ -101,7 +101,7 @@ export default function BlogRow({
 
               <Link
                 key={post.id}
-                href={`/blog/${post.id}`}
+                href={`/blogs/${post.id}`}
                 className="group relative min-w-50 sm:min-w-62.5 h-75 rounded-xl shadow bg-white transition-all duration-300 hover:shadow-xl flex flex-col overflow-hidden"
               >
 

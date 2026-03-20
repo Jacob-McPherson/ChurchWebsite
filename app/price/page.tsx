@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { servicesData } from "@/data/servicesData";
 
 const coreServices = servicesData.filter(

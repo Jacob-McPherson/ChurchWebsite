@@ -238,8 +238,8 @@ export default function Contact() {
                       }}
                       className={`px-3 py-1 rounded-full text-sm border transition ${
                         isSelected
-                          ? "bg-blue-600 text-white border-blue-600"
-                          : "hover:border-blue-500"
+                          ? "bg-gray-600 text-white border-gray-600"
+                          : "hover:border-gray-500"
                       }`}
                     >
                       {service.title}
@@ -267,7 +267,7 @@ export default function Contact() {
               disabled={!isValid}
               className={`w-full py-3 rounded-xl transition ${
                 isValid
-                  ? "bg-blue-600 text-white hover:bg-blue-500"
+                  ? "bg-gray-600 text-white hover:bg-gray-500"
                   : "bg-gray-300 text-gray-500 cursor-not-allowed"
               }`}
             >
