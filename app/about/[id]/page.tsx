@@ -31,7 +31,7 @@ export default async function TeamMemberPage({
 
         {/* Profile Header */}
         <div className="grid md:grid-cols-[200px_1fr] gap-8 items-center mb-12">
-          <div className="relative w-full h-[220px] md:h-[200px] rounded-2xl overflow-hidden">
+          <div className="relative w-full h-55 md:h-50 rounded-2xl overflow-hidden">
             <Image
               src={member.image}
               alt={member.name}
