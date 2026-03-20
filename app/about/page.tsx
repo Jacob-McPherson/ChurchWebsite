@@ -9,39 +9,13 @@ export default function AboutPage() {
       {/* Hero Section */}
       {/* ===================== */}
       <section className="relative py-40 sm:py-36 md:py-50 flex flex-col items-center text-center px-6 shadow-xl z-10">
-        <style>
-          {`
-      .animated-text {
-        background: linear-gradient(
-          90deg,
-          #3b82f6,
-          #60a5fa,
-          #93c5fd,
-          #60a5fa,
-          #3b82f6
-        );
-        background-size: 300% auto;
-        -webkit-background-clip: text;
-        background-clip: text;
-        color: transparent;
-        animation: textGradient 6s linear infinite;
-        display: inline-block;
-      }
-
-      @keyframes textGradient {
-        0% { background-position: 0% center; }
-        100% { background-position: 300% center; }
-      }
-    `}
-        </style>
-
-        <h1 className="animated-text text-4xl sm:text-5xl md:text-6xl font-bold mb-6 leading-tight">
-          We Build Amazing Experiences
+        <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold mb-6 leading-tight text-primary">
+          Who We Are
         </h1>
 
         <p className="text-base md:text-lg text-tertiary max-w-2xl">
-          Our mission is to help businesses grow through innovative design,
-          development, and strategy.
+          We help businesses grow through smart technology, thoughtful design,
+          and results-driven strategy.
         </p>
       </section>
 
@@ -115,23 +89,23 @@ export default function AboutPage() {
                 />
               </Link>
               <Link href="https://www.youtube.com" target="_blank">
-                  <Image
-                    src="/footer/youtube.png"
-                    alt="TikTok"
-                    width={26}
-                    height={26}
-                    className="hover:opacity-70 transition"
-                  />
-                </Link>
-                <Link href="https://www.instagram.com" target="_blank">
-                  <Image
-                    src="/footer/instagram.png"
-                    alt="TikTok"
-                    width={26}
-                    height={26}
-                    className="hover:opacity-70 transition"
-                  />
-                </Link>
+                <Image
+                  src="/footer/youtube.png"
+                  alt="YouTube"
+                  width={26}
+                  height={26}
+                  className="hover:opacity-70 transition"
+                />
+              </Link>
+              <Link href="https://www.instagram.com" target="_blank">
+                <Image
+                  src="/footer/instagram.png"
+                  alt="Instagram"
+                  width={26}
+                  height={26}
+                  className="hover:opacity-70 transition"
+                />
+              </Link>
             </div>
           </div>
 
@@ -151,7 +125,7 @@ export default function AboutPage() {
       {/* ===================== */}
       {/* Meet the Team */}
       {/* ===================== */}
-      <section className="py-20 px-6 bg-secondary  bg-gray-100">
+      <section className="py-20 px-6 bg-secondary bg-gray-100">
         <div className="mx-auto max-w-5xl">
           <h2 className="text-3xl font-semibold text-center text-primary mb-14">
             Meet the Team
@@ -164,17 +138,10 @@ export default function AboutPage() {
                   {/* Image */}
                   <div className="relative w-full aspect-4/5 sm:aspect-3/4 overflow-hidden rounded-xl mb-4">
                     <Image
-                      src={member.monocrhome}
-                      alt={`${member.name} monochrome`}
-                      fill
-                      className="object-cover transition-opacity duration-500 group-hover:opacity-0"
-                    />
-
-                    <Image
                       src={member.image}
                       alt={member.name}
                       fill
-                      className="object-cover opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+                      className="object-cover"
                     />
                   </div>
 
@@ -204,8 +171,8 @@ export default function AboutPage() {
           </h2>
 
           <p className="text-tertiary max-w-2xl mx-auto">
-            To empower businesses to succeed in a digital-first world by
-            combining creativity, strategy, and cutting-edge technology.
+            To be a trusted technology partner that helps organizations adapt,
+            innovate, and thrive in an ever-evolving digital landscape.
           </p>
         </div>
       </section>

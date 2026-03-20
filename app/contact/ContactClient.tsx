@@ -5,33 +5,26 @@ import { useSearchParams } from "next/navigation";
 import { supabase } from "@/lib/supabase/client";
 import { servicesData } from "@/data/servicesData";
 
-const contactInfo = {
-  emails: [
-    { label: "Sales", value: "sale@CHANGEME.com" },
-    { label: "Support", value: "support@CHANGEME.com" },
-  ],
-  phones: [
-    { label: "Sales", value: "(123) 123-1234" },
-    { label: "Support", value: "(123) 123-1234" },
-  ],
-  addresses: [
-    {
-      label: "Main Office",
-      lines: ["STREET", "TOWN, STATE ZIP"],
-    },
-    {
-      label: "Operations",
-      lines: ["STREET", "TOWN, STATE ZIP"],
-    },
-  ],
-};
+const contactInfo = [
+  {
+    title: "Sales",
+    email: "sale@CHANGEME.com",
+    phone: "(123) 123-1234",
+    address: ["STREET", "TOWN, STATE ZIP"],
+  },
+  {
+    title: "Support",
+    email: "support@CHANGEME.com",
+    phone: "(123) 123-1234",
+    address: ["STREET", "TOWN, STATE ZIP"],
+  },
+];
 
 export default function Contact() {
   const searchParams = useSearchParams();
   const serviceFromUrl = searchParams.get("service");
 
   const services = servicesData;
-
 
   const [form, setForm] = useState({
     firstName: "",
@@ -43,16 +36,22 @@ export default function Contact() {
   });
 
   const [selectedServices, setSelectedServices] = useState<string[]>(() => {
-  if (serviceFromUrl) {
-    const exists = services.some((s) => s.id === serviceFromUrl);
-    if (exists) return [serviceFromUrl];
-  }
-  return [];
-});
+    if (serviceFromUrl) {
+      const exists = services.some((s) => s.id === serviceFromUrl);
+      if (exists) return [serviceFromUrl];
+    }
+    return [];
+  });
 
   const nameRegex = /^[A-Za-z]+$/;
   const companyRegex = /^[A-Za-z0-9\s]+$/;
-  const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9._%+-]+\.[a-zA-Z0-9._%+-]+$/;
+  const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+  const messageRegex = /^[A-Za-z0-9\s.?,'-]*$/;
+
+  const validServiceIds = services.map((s) => s.id);
+  const areServicesValid = selectedServices.every((service) =>
+    validServiceIds.includes(service)
+  );
 
   const formatPhone = (value: string) => {
     const numbers = value.replace(/\D/g, "").slice(0, 10);
@@ -68,24 +67,29 @@ export default function Contact() {
     nameRegex.test(form.lastName) &&
     companyRegex.test(form.company) &&
     form.phone.replace(/\D/g, "").length === 10 &&
-    emailRegex.test(form.email);
+    emailRegex.test(form.email) &&
+    messageRegex.test(form.message) &&
+    areServicesValid;
 
   const handleSubmit = async (e: React.SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    const { error } = await supabase
-      .from("potential_clients")
-      .insert([
-        {
-          first_name: form.firstName,
-          last_name: form.lastName,
-          company: form.company,
-          phone: form.phone,
-          email: form.email,
-          services: selectedServices,
-          message: form.message,
-        },
-      ]);
+    if (!isValid) {
+      alert("Please fill out the form correctly");
+      return;
+    }
+
+    const { error } = await supabase.from("potential_clients").insert([
+      {
+        first_name: form.firstName,
+        last_name: form.lastName,
+        company: form.company,
+        phone: form.phone,
+        email: form.email,
+        services: selectedServices,
+        message: form.message,
+      },
+    ]);
 
     if (error) {
       console.error(error);
@@ -110,69 +114,49 @@ export default function Contact() {
   return (
     <div>
       <div className="min-h-[85vh] bg-gray-100 px-4 py-6 md:p-6">
-
-        {/* Contact Info */}
-        <div className="max-w-5xl mx-auto mb-6 md:mb-8">
-          <div className="bg-white rounded-2xl shadow-lg p-5 md:p-8">
-            <h3 className="text-lg md:text-xl font-semibold mb-5 md:mb-6 text-center">
+        {/* Contact Info - Single Column */}
+        <div className="max-w-3xl mx-auto mb-8">
+          <div className="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+            <h3 className="text-xl font-semibold mb-6 text-center">
               Contact Information
             </h3>
 
-            <div className="grid gap-6 md:gap-8 md:grid-cols-[1fr_1fr_2fr]">
+            <div className="space-y-6">
+              {contactInfo.map((item, i) => (
+                <div key={i} className="border rounded-xl p-4">
+                  <h4 className="font-semibold text-lg mb-3">
+                    {item.title}
+                  </h4>
 
-              {/* Emails */}
-              <div>
-                <h4 className="font-semibold mb-2 md:mb-3">Email</h4>
-                <div className="space-y-2">
-                  {contactInfo.emails.map((item, i) => (
-                    <div key={i} className="grid grid-cols-[90px_1fr] md:grid-cols-[120px_1fr] border-b pb-1 text-sm">
-                      <span className="font-medium">{item.label}</span>
-                      <span className="text-gray-600 break-words">{item.value}</span>
-                    </div>
-                  ))}
+                  <div className="space-y-1 text-sm text-gray-600">
+                    <p>
+                      <span className="font-medium text-gray-800">Email: </span>
+                      {item.email}
+                    </p>
+                    <p>
+                      <span className="font-medium text-gray-800">Phone: </span>
+                      {item.phone}
+                    </p>
+                    <p>
+                      <span className="font-medium text-gray-800">Address: </span>
+                      {item.address.join(", ")}
+                    </p>
+                  </div>
                 </div>
-              </div>
-
-              {/* Phones */}
-              <div>
-                <h4 className="font-semibold mb-2 md:mb-3">Phone</h4>
-                <div className="space-y-2">
-                  {contactInfo.phones.map((item, i) => (
-                    <div key={i} className="grid grid-cols-[90px_1fr] md:grid-cols-[120px_1fr] border-b pb-1 text-sm">
-                      <span className="font-medium">{item.label}</span>
-                      <span className="text-gray-600 whitespace-nowrap">{item.value}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Addresses */}
-              <div>
-                <h4 className="font-semibold mb-2 md:mb-3">Address</h4>
-                <div className="space-y-2">
-                  {contactInfo.addresses.map((item, i) => (
-                    <div key={i} className="grid grid-cols-[90px_1fr] md:grid-cols-[120px_1fr] border-b pb-1 text-sm">
-                      <span className="font-medium">{item.label}</span>
-                      <span className="text-gray-600">{item.lines.join(", ")}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
+              ))}
             </div>
           </div>
         </div>
 
-        {/* Contact Form */}
-        <div className="w-full max-w-2xl mx-auto bg-white shadow-lg rounded-2xl p-6 md:p-8">
-          <h2 className="text-xl md:text-2xl font-semibold mb-5 md:mb-6 text-center">
-            Contact Us
+        {/* Redesigned Form */}
+        <div className="w-full max-w-3xl mx-auto bg-white shadow-lg rounded-2xl p-6 md:p-8">
+          <h2 className="text-2xl font-semibold mb-6 text-center">
+            Get In Touch
           </h2>
 
-          <form onSubmit={handleSubmit} className="space-y-4 md:space-y-5">
-
-            {/* Name */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4">
+          <form onSubmit={handleSubmit} className="space-y-5">
+            {/* Name Row */}
+            <div className="grid md:grid-cols-2 gap-4">
               <input
                 type="text"
                 placeholder="First Name *"
@@ -181,7 +165,7 @@ export default function Contact() {
                   if (/^[A-Za-z]*$/.test(e.target.value))
                     setForm({ ...form, firstName: e.target.value });
                 }}
-                className="w-full border rounded-lg p-2 text-sm md:text-base"
+                className="w-full border-b p-2 focus:outline-none"
                 required
               />
 
@@ -193,7 +177,7 @@ export default function Contact() {
                   if (/^[A-Za-z]*$/.test(e.target.value))
                     setForm({ ...form, lastName: e.target.value });
                 }}
-                className="w-full border rounded-lg p-2 text-sm md:text-base"
+                className="w-full border-b p-2 focus:outline-none"
                 required
               />
             </div>
@@ -207,51 +191,37 @@ export default function Contact() {
                 if (/^[A-Za-z0-9\s]*$/.test(e.target.value))
                   setForm({ ...form, company: e.target.value });
               }}
-              className="w-full border rounded-lg p-2 text-sm md:text-base"
+              className="w-full border-b p-2 focus:outline-none"
             />
 
-            {/* Phone + Email */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4">
+            {/* Contact Row */}
+            <div className="grid md:grid-cols-2 gap-4">
+              <input
+                type="tel"
+                placeholder="Phone Number *"
+                value={form.phone}
+                onChange={(e) =>
+                  setForm({ ...form, phone: formatPhone(e.target.value) })
+                }
+                className="w-full border-b p-2 focus:outline-none"
+              />
 
-              <div>
-                <input
-                  type="tel"
-                  placeholder="Phone Number *"
-                  value={form.phone}
-                  onChange={(e) =>
-                    setForm({ ...form, phone: formatPhone(e.target.value) })
-                  }
-                  className="w-full border rounded-lg p-2 text-sm md:text-base"
-                />
-                <p className="text-sm text-gray-500 mt-1">
-                  Must be 10 digits (XXX-XXX-XXXX)
-                </p>
-              </div>
-
-              <div>
-                <input
-                  type="email"
-                  placeholder="Email *"
-                  value={form.email}
-                  onChange={(e) =>
-                    setForm({ ...form, email: e.target.value })
-                  }
-                  className="w-full border rounded-lg p-2 text-sm md:text-base"
-                />
-                <p className="text-sm text-gray-500 mt-1">
-                  Must be a valid Email address (xxx@xxx.xxx)
-                </p>
-              </div>
-
+              <input
+                type="email"
+                placeholder="Email *"
+                value={form.email}
+                onChange={(e) => setForm({ ...form, email: e.target.value })}
+                className="w-full border-b p-2 focus:outline-none"
+              />
             </div>
 
-            {/* Services */}
+            {/* Services Pills */}
             <div>
-              <label className="block text-sm font-medium mb-2 md:mb-3">
-                Services Interested In
+              <label className="block text-sm font-medium mb-2">
+                Services
               </label>
 
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-2 md:gap-3">
+              <div className="flex flex-wrap gap-2">
                 {services.map((service) => {
                   const isSelected = selectedServices.includes(service.id);
 
@@ -266,10 +236,10 @@ export default function Contact() {
                             : [...prev, service.id]
                         );
                       }}
-                      className={`border rounded-xl p-2.5 text-xs md:text-sm transition ${
+                      className={`px-3 py-1 rounded-full text-sm border transition ${
                         isSelected
                           ? "bg-blue-600 text-white border-blue-600"
-                          : "bg-white hover:border-blue-500"
+                          : "hover:border-blue-500"
                       }`}
                     >
                       {service.title}
@@ -281,34 +251,34 @@ export default function Contact() {
 
             {/* Message */}
             <textarea
-              rows={4}
-              placeholder="Message"
+              rows={5}
+              placeholder="Your message..."
               value={form.message}
-              onChange={(e) =>
-                setForm({ ...form, message: e.target.value })
-              }
-              className="w-full border rounded-lg p-2 text-sm md:text-base"
+              onChange={(e) => {
+                if (messageRegex.test(e.target.value)) {
+                  setForm({ ...form, message: e.target.value });
+                }
+              }}
+              className="w-full border rounded-xl p-3 focus:outline-none"
             />
 
-            {/* Submit */}
             <button
               type="submit"
               disabled={!isValid}
-              className={`w-full py-2.5 rounded-lg transition ${
+              className={`w-full py-3 rounded-xl transition ${
                 isValid
                   ? "bg-blue-600 text-white hover:bg-blue-500"
                   : "bg-gray-300 text-gray-500 cursor-not-allowed"
               }`}
             >
-              Submit
+              Send Message
             </button>
-
           </form>
         </div>
       </div>
 
       {/* Map */}
-      <div className="max-w-5xl mx-auto mt-7 mb-10 md:mb-12 px-4">
+      <div className="max-w-5xl mx-auto mt-10 mb-10 md:mb-12 px-4">
         <div className="bg-white rounded-2xl shadow-lg overflow-hidden">
           <iframe
             src="GO TO GOOGLE MY MAPS MAKE A MAP AND PASTE THE IFRAME HERE"

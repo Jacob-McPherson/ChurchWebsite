@@ -36,7 +36,7 @@ export default function BlogRow({
 
   // Colors used for the hover background effect on cards
   // The colors repeat using modulo when there are more posts
-  const colors = ["#FFD413", "#3A2D99", "#FF4341"];
+  const colors = ["#77878b", "#488286", "#305252", "#373e40", "#488286"];
 
 
   // Runs whenever the container scrolls
@@ -165,7 +165,7 @@ export default function BlogRow({
         {showLeftArrow && (
           <button
             onClick={scrollLeft}
-            className="absolute left-0 top-1/2 -translate-y-1/2 bg-blue-100 shadow p-2 rounded-full hover:bg-gray-100 z-20"
+            className="absolute left-0 top-1/2 -translate-y-1/2 bg-gray shadow p-2 rounded-full hover:bg-gray-400 z-20"
           >
             ←
           </button>
@@ -175,7 +175,7 @@ export default function BlogRow({
         {/* Right arrow (always visible) */}
         <button
           onClick={scrollRight}
-          className="absolute right-0 top-1/2 -translate-y-1/2 bg-blue-100 shadow p-2 rounded-full hover:bg-gray-100 z-20"
+          className="absolute right-0 top-1/2 -translate-y-1/2 bg-gray shadow p-2 rounded-full hover:bg-gray-400 z-20"
         >
           →
         </button>

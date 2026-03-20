@@ -80,7 +80,7 @@ export default function NavbarStructure({ items }: HeaderProps) {
               height={25}
               className="invert"
             />
-            Help
+            Learn
           </a>
         </div>
 
@@ -171,7 +171,7 @@ export default function NavbarStructure({ items }: HeaderProps) {
                 height={20}
                 className="invert"
               />
-              Help
+              Learn
             </a>
           </div>
         </div>

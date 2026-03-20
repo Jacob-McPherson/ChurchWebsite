@@ -16,8 +16,8 @@ export const NavbarItems = () => (
       },
 
       { label: "About", href: "/about" },
-      { label: "Pricing", href: "/pricing" },
-      { label: "Blog", href: "/blog" },
+      { label: "Price", href: "/price" },
+      { label: "Blogs", href: "/blogs" },
       { label: "Contact Us", href: "/contact" },
     ]}
   />

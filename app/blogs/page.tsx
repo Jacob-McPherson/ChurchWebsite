@@ -1,5 +1,5 @@
 import { blogCategories } from "@/data/blogData";
-import BlogRow from "@/app/blog/BlogRow";
+import BlogRow from "@/app/blogs/BlogRow";
 
 export default function BlogPage() {
   return (

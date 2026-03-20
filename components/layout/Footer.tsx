@@ -121,10 +121,10 @@ export const Footer = () => {
                   <Link href="/about">About</Link>
                 </li>
                 <li>
-                  <Link href="/pricing">Pricing</Link>
+                  <Link href="/price">Price</Link>
                 </li>
                 <li>
-                  <Link href="/blog">Blog</Link>
+                  <Link href="/blogs">Blogs</Link>
                 </li>
                 <li>
                   <Link href="/contact">Contact</Link>
@@ -193,12 +193,12 @@ export const Footer = () => {
               <ul className="space-y-3 text-sm">
                 <li className="truncate">
                   <Link
-                    href="https://unsplash.com/@tannerboriack"
+                    href="https://unsplash.com"
                     className="whitespace-nowrap hover:underline"
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    Main Hero Image - unsplash(Tanner Boriack)
+                    Main Hero Image - unsplash
                   </Link>
                 </li>
                 <li className="truncate">
@@ -213,12 +213,12 @@ export const Footer = () => {
                 </li>
                 <li className="truncate">
                   <Link
-                    href="https://www.freepik.com/author/macrovector"
+                    href="https://www.freepik.com"
                     className="whitespace-nowrap hover:underline"
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    Services Page illustrations - Freepik(Macrovector)
+                    Services Page illustrations - Freepik(something)
                   </Link>
                 </li>
                 <li className="truncate">
@@ -233,24 +233,15 @@ export const Footer = () => {
                 </li>
                 <li className="truncate">
                   <Link
-                    href="https://www.freepik.com/author/vectorjuice"
+                    href="https://www.freepik.com"
                     className="whitespace-nowrap hover:underline"
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    Blog Page illustrations - Freepik(vectorjuice)
+                    Blog Page illustrations - Freepik(something)
                   </Link>
                 </li>
-                <li className="truncate">
-                  <Link
-                    href="https://monochrome.imageonline.co/index.php"
-                    className="whitespace-nowrap hover:underline"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    Monochrome Images - ImageOnline.co
-                  </Link>
-                </li>
+                
               </ul>
             </div>
           </div>
