@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
+import ReCAPTCHA from "react-google-recaptcha";
 import { servicesData } from "@/data/servicesData";
-import { supabase } from "@/lib/supabase/client";
 
 const contactInfo = [
   {
@@ -24,30 +24,25 @@ export default function Contact() {
   const searchParams = useSearchParams();
   const serviceFromUrl = searchParams.get("service");
 
-  const services = servicesData;
-
-  const [loading, setLoading] = useState(false);
+  const [selectedServices, setSelectedServices] = useState<string[]>(() => {
+    if (!serviceFromUrl) return [];
+    return servicesData.some((s) => s.id === serviceFromUrl)
+      ? [serviceFromUrl]
+      : [];
+  });
 
   const [form, setForm] = useState({
-    firstName: "",
-    lastName: "",
+    first_name: "",
+    last_name: "",
     company: "",
     phone: "",
     email: "",
     message: "",
+    website: "", // honeypot
   });
 
-  const [selectedServices, setSelectedServices] = useState<string[]>(() => {
-    if (!serviceFromUrl) return [];
-    const exists = services.some((service) => service.id === serviceFromUrl);
-    return exists ? [serviceFromUrl] : [];
-  });
-
-  const nameRegex = /^[A-Za-z]+$/;
-  const companyRegex = /^[A-Za-z0-9\s]+$/;
-  const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
-
-  
+  const [recaptchaToken, setRecaptchaToken] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
 
   const formatPhone = (value: string) => {
     const numbers = value.replace(/\D/g, "").slice(0, 10);
@@ -59,207 +54,237 @@ export default function Contact() {
   };
 
   const isValid =
-    form.firstName.trim().length > 0 &&
-    form.lastName.trim().length > 0 &&
-    form.company.trim().length > 0 &&
-    nameRegex.test(form.firstName) &&
-    nameRegex.test(form.lastName) &&
-    companyRegex.test(form.company) &&
+    /^[A-Za-z]+$/.test(form.first_name) &&
+    /^[A-Za-z]+$/.test(form.last_name) &&
+    /^[A-Za-z0-9\s]+$/.test(form.company) &&
     form.phone.replace(/\D/g, "").length === 10 &&
-    emailRegex.test(form.email) &&
-    selectedServices.length > 0 ;
-   
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email) &&
+    selectedServices.length > 0 &&
+    !!recaptchaToken;
 
-  const handleSubmit = async (e: React.SyntheticEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-
-    if (!isValid) return;
+    if (!isValid || !recaptchaToken) return;
 
     setLoading(true);
 
-    const { error } = await supabase
-      .from("potential_clients")
-      .insert([
-        {
-          first_name: form.firstName.trim(),
-          last_name: form.lastName.trim(),
-          company: form.company.trim(),
-          phone: form.phone,
-          email: form.email.trim(),
-          services: selectedServices,
-          message: form.message.trim(),
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
         },
-      ]);
+        body: JSON.stringify({
+          ...form,
+          services: selectedServices,
+          recaptchaToken,
+        }),
+      });
 
-    setLoading(false);
+      const data = await res.json();
 
-    if (error) {
-      console.error(error);
-      alert("Error submitting form");
-      return;
+      if (data.error) {
+        alert(data.error);
+        return;
+      }
+
+      alert("Form submitted successfully!");
+
+      setForm({
+        first_name: "",
+        last_name: "",
+        company: "",
+        phone: "",
+        email: "",
+        message: "",
+        website: "",
+      });
+
+      setSelectedServices([]);
+      setRecaptchaToken(null);
+
+    } catch (err) {
+      console.error(err);
+      alert("Something went wrong");
+    } finally {
+      setLoading(false);
     }
-
-    alert("Form submitted successfully!");
-
-    setForm({
-      firstName: "",
-      lastName: "",
-      company: "",
-      phone: "",
-      email: "",
-      message: "",
-    });
-
-    setSelectedServices([]);
   };
 
-  return (
-    <div>
-      <div className="min-h-[85vh] bg-gray-100 px-4 py-6 md:p-6">
+return (
+  <div>
+    <div className="min-h-[85vh] bg-gray-100 px-4 py-6 md:p-6">
+      {/* Contact Info */}
+      <div className="max-w-3xl mx-auto mb-8">
+        <div className="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+          <h3 className="text-xl font-semibold mb-6 text-center">
+            Contact Information
+          </h3>
 
-        {/* Contact Info */}
-        <div className="max-w-3xl mx-auto mb-8">
-          <div className="bg-white rounded-2xl shadow-lg p-6 md:p-8">
-            <h3 className="text-xl font-semibold mb-6 text-center">
-              Contact Information
-            </h3>
+          <div className="space-y-6">
+            {contactInfo.map((item, i) => (
+              <div key={i} className="border rounded-xl p-4">
+                <h4 className="font-semibold text-lg mb-3">{item.title}</h4>
 
-            <div className="space-y-6">
-              {contactInfo.map((item, i) => (
-                <div key={i} className="border rounded-xl p-4">
-                  <h4 className="font-semibold text-lg mb-3">
-                    {item.title}
-                  </h4>
-
-                  <div className="space-y-1 text-sm text-gray-600">
-                    <p><span className="font-medium text-gray-800">Email: </span>{item.email}</p>
-                    <p><span className="font-medium text-gray-800">Phone: </span>{item.phone}</p>
-                    <p><span className="font-medium text-gray-800">Address: </span>{item.address.join(", ")}</p>
-                  </div>
+                <div className="space-y-1 text-sm text-gray-600">
+                  <p>
+                    <span className="font-medium text-gray-800">Email: </span>
+                    {item.email}
+                  </p>
+                  <p>
+                    <span className="font-medium text-gray-800">Phone: </span>
+                    {item.phone}
+                  </p>
+                  <p>
+                    <span className="font-medium text-gray-800">Address: </span>
+                    {item.address.join(", ")}
+                  </p>
                 </div>
-              ))}
-            </div>
+              </div>
+            ))}
           </div>
         </div>
+      </div>
 
-        {/* Form */}
-        <div className="w-full max-w-3xl mx-auto bg-white shadow-lg rounded-2xl p-6 md:p-8">
-          <h2 className="text-2xl font-semibold mb-6 text-center">
-            Get In Touch
-          </h2>
+      {/* Form */}
+      <div className="w-full max-w-3xl mx-auto bg-white shadow-lg rounded-2xl p-6 md:p-8">
+        <h2 className="text-2xl font-semibold mb-6 text-center">
+          Get In Touch
+        </h2>
 
-          <form onSubmit={handleSubmit} className="space-y-5">
+        <form onSubmit={handleSubmit} className="space-y-5">
+          {/* Honeypot (hidden) */}
+          <input
+            type="text"
+            value={form.website}
+            onChange={(e) => setForm({ ...form, website: e.target.value })}
+            className="hidden"
+            autoComplete="off"
+          />
 
-            <div className="grid md:grid-cols-2 gap-4">
-              <input
-                type="text"
-                placeholder="First Name *"
-                value={form.firstName}
-                onChange={(e) => {
-                  if (/^[A-Za-z]*$/.test(e.target.value)) {
-                    setForm({ ...form, firstName: e.target.value });
-                  }
-                }}
-                className="w-full border-b p-2"
-              />
-
-              <input
-                type="text"
-                placeholder="Last Name *"
-                value={form.lastName}
-                onChange={(e) => {
-                  if (/^[A-Za-z]*$/.test(e.target.value)) {
-                    setForm({ ...form, lastName: e.target.value });
-                  }
-                }}
-                className="w-full border-b p-2"
-              />
-            </div>
+          {/* Name */}
+          <div className="grid md:grid-cols-2 gap-4">
+            <input
+              placeholder="First Name *"
+              value={form.first_name}
+              onChange={(e) =>
+                /^[A-Za-z]*$/.test(e.target.value) &&
+                setForm({ ...form, first_name: e.target.value })
+              }
+              className="border-b p-2"
+            />
 
             <input
-              type="text"
-              placeholder="Company *"
-              value={form.company}
-              onChange={(e) => {
-                if (/^[A-Za-z0-9\s]*$/.test(e.target.value)) {
-                  setForm({ ...form, company: e.target.value });
-                }
-              }}
-              className="w-full border-b p-2"
-            />
-
-            <div className="grid md:grid-cols-2 gap-4">
-              <input
-                type="tel"
-                placeholder="Phone Number *"
-                value={form.phone}
-                onChange={(e) =>
-                  setForm({ ...form, phone: formatPhone(e.target.value) })
-                }
-                className="w-full border-b p-2"
-              />
-
-              <input
-                type="email"
-                placeholder="Email *"
-                value={form.email}
-                onChange={(e) =>
-                  setForm({ ...form, email: e.target.value })
-                }
-                className="w-full border-b p-2"
-              />
-            </div>
-
-            <div className="flex flex-wrap gap-2">
-              {services.map((service) => {
-                const isSelected = selectedServices.includes(service.id);
-
-                return (
-                  <button
-                    type="button"
-                    key={service.id}
-                    onClick={() => {
-                      setSelectedServices((prev) =>
-                        prev.includes(service.id)
-                          ? prev.filter((s) => s !== service.id)
-                          : [...prev, service.id]
-                      );
-                    }}
-                    className={`px-3 py-1 rounded-full text-sm border ${
-                      isSelected ? "bg-gray-600 text-white border-gray-600" : ""
-                    }`}
-                  >
-                    {service.title}
-                  </button>
-                );
-              })}
-            </div>
-
-            <textarea
-              rows={5}
-              placeholder="Your message..."
-              value={form.message}
+              placeholder="Last Name *"
+              value={form.last_name}
               onChange={(e) =>
-                setForm({ ...form, message: e.target.value })
+                /^[A-Za-z]*$/.test(e.target.value) &&
+                setForm({ ...form, last_name: e.target.value })
               }
-              className="w-full border rounded-xl p-3"
+              className="border-b p-2"
+            />
+          </div>
+
+          {/* Company */}
+          <input
+            placeholder="Company *"
+            value={form.company}
+            onChange={(e) =>
+              /^[A-Za-z0-9\s]*$/.test(e.target.value) &&
+              setForm({ ...form, company: e.target.value })
+            }
+            className="border-b p-2 w-full"
+          />
+
+          {/* Phone + Email */}
+          <div className="grid md:grid-cols-2 gap-4">
+            <input
+              placeholder="Phone Number *"
+              value={form.phone}
+              onChange={(e) =>
+                setForm({ ...form, phone: formatPhone(e.target.value) })
+              }
+              className="border-b p-2"
             />
 
-            <button
-              type="submit"
-              disabled={!isValid || loading}
-              className={`w-full py-3 rounded-xl ${
-                isValid && !loading
-                  ? "bg-gray-600 text-white"
-                  : "bg-gray-300 text-gray-500 cursor-not-allowed"
-              }`}
-            >
-              {loading ? "Sending..." : "Send Message"}
-            </button>
+            <input
+              placeholder="Email *"
+              value={form.email}
+              onChange={(e) => setForm({ ...form, email: e.target.value })}
+              className="border-b p-2"
+            />
+          </div>
 
-          </form>
-        </div>
+          {/* Services */}
+          <div className="flex flex-wrap gap-2">
+            {servicesData.map((service) => {
+              const isSelected = selectedServices.includes(service.id);
+
+              return (
+                <button
+                  key={service.id}
+                  type="button"
+                  onClick={() =>
+                    setSelectedServices((prev) =>
+                      prev.includes(service.id)
+                        ? prev.filter((s) => s !== service.id)
+                        : [...prev, service.id],
+                    )
+                  }
+                  className={`px-3 py-1 rounded-full text-sm border ${
+                    isSelected ? "bg-gray-600 text-white border-gray-600" : ""
+                  }`}
+                >
+                  {service.title}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Message */}
+          <textarea
+            rows={5}
+            placeholder="Your message..."
+            value={form.message}
+            onChange={(e) => setForm({ ...form, message: e.target.value })}
+            className="border rounded-xl p-3 w-full"
+          />
+
+          {/* reCAPTCHA */}
+          <div className="flex justify-center">
+            <ReCAPTCHA
+                sitekey={process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY!}
+                onChange={(token) => setRecaptchaToken(token)}
+               />
+          </div>
+
+          {/* Submit */}
+          <button
+            type="submit"
+            disabled={!isValid || loading}
+            className={`w-full py-3 rounded-xl ${
+              isValid && !loading
+                ? "bg-gray-600 text-white"
+                : "bg-gray-300 text-gray-500"
+            }`}
+          >
+            {loading ? "Sending..." : "Send Message"}
+          </button>
+        </form>
       </div>
     </div>
-  );
+    <div className="max-w-5xl mx-auto mt-7 mb-10 px-4">
+      <div className="bg-white rounded-2xl shadow-lg overflow-hidden">
+        <iframe
+          src="https://www.google.com/maps/d/embed?mid=1hv2vc-craoJ6-c1TfraIREtJ1mQAfJk&ehbc=2E312F&noprof=1"
+          width="100%"
+          height="420"
+          style={{ border: 0 }}
+          loading="lazy"
+        />
+      </div>
+    </div>
+  </div>
+);
+
 }
