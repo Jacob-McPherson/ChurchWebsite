@@ -8,7 +8,7 @@ import { servicesData } from "@/data/servicesData";
 const contactInfo = [
   {
     title: "Sales",
-    email: "sale@CHANGEME.com",
+    email: "sales@CHANGEME.com",
     phone: "(123) 123-1234",
     address: ["STREET", "TOWN, STATE ZIP"],
   },
